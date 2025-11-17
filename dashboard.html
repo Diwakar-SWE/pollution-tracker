@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pollution Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      padding: 20px;
+      text-align: center;
+    }
+    h1 {
+      color: #333;
+    }
+    input {
+      padding: 10px;
+      width: 200px;
+      font-size: 16px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    .card {
+      margin-top: 30px;
+      padding: 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      display: inline-block;
+      text-align: left;
+    }
+    .pollutant {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌍 Pollution Dashboard</h1>
+  <input type="text" id="cityInput" placeholder="Enter city name">
+  <button onclick="getPollutionData()">Check AQI</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function getPollutionData() {
+      const city = document.getElementById('cityInput').value;
+      const res = await fetch(`http://localhost:3000/pollution/${city}`);
+      const data = await res.json();
+
+      if (data.aqi) {
+        document.getElementById('result').innerHTML = `
+          <div class="card">
+            <h2>${data.city}</h2>
+            <p><strong>AQI:</strong> ${data.aqi} (${data.level})</p>
+            <h3>Pollutants:</h3>
+            ${Object.entries(data.pollutants).map(([key, value]) => `
+              <div class="pollutant"><strong>${key.toUpperCase()}:</strong> ${value}</div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        document.getElementById('result').innerHTML = `<p>❌ No data found for "${city}"</p>`;
+      }
+    }
+  </script>
+</body>
+</html>
